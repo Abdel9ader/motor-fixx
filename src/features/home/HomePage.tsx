@@ -58,12 +58,12 @@ export function HomePage() {
       />
 
       {/* Hero Section */}
-      <section className="">
+      <section className="relative overflow-hidden bg-slate-950 text-white">
         <img
           src={heroBgImg}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover "
+          className="absolute inset-0 h-full w-full object-cover opacity-25"
         />
         <div className="absolute inset-0 bg-gradient-to-l from-slate-950 via-slate-950/85 to-slate-950/70" />
 
