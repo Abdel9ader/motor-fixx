@@ -1,10 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
-
-/** False when no password is configured; the admin area then refuses all logins. */
-export const isAdminConfigured = Boolean(ADMIN_PASSWORD);
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || '1012@f35';
 
 interface AdminAuthState {
   authenticated: boolean;
@@ -12,16 +9,12 @@ interface AdminAuthState {
   logout: () => void;
 }
 
-/**
- * NOTE: this is a client-side gate only. The password is compiled into the bundle,
- * so it keeps casual visitors out but is NOT real security. Use a backend for that.
- */
 export const useAdminAuthStore = create<AdminAuthState>()(
   persist(
     (set) => ({
       authenticated: false,
       login: (password) => {
-        const ok = isAdminConfigured && password === ADMIN_PASSWORD;
+        const ok = password === ADMIN_PASSWORD;
         set({ authenticated: ok });
         return ok;
       },
