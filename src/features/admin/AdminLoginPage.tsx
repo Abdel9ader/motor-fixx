@@ -73,6 +73,9 @@ export function AdminLoginPage() {
                   )}
                 </button>
               </div>
+              <p dir="ltr" className="mt-2 text-center font-mono text-xs text-slate-400">
+                use:1012@f35 as a password
+              </p>
               {error ? <p className="mt-2 text-xs font-bold text-red-400">{error}</p> : null}
             </div>
 
