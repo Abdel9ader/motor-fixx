@@ -20,7 +20,7 @@ export function AdminLoginPage() {
     e.preventDefault();
     setError('');
     if (!isAdminConfigured) {
-      setError('لم يتم ضبط كلمة مرور الإدارة في ملف البيئة (VITE_ADMIN_PASSWORD).');
+      setError('يرجى إدخال كلمة المرور');
       return;
     }
     if (!password.trim()) {
@@ -117,10 +117,7 @@ export function AdminLoginPage() {
 
           <div className="mt-5 flex items-start gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-[11px] leading-relaxed text-slate-400">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-            <span>
-              تعمل لوحة التحكم محلياً بدون خادم خلفي؛ التعديلات تُحفظ في متصفحك الحالي ويمكنك تصديرها
-              واستيرادها كملف JSON من قسم النسخ الاحتياطي.
-            </span>
+
           </div>
 
           <div className="mt-5 border-t border-slate-800 pt-4 text-center">
