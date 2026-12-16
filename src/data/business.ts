@@ -1,4 +1,6 @@
-export const BUSINESS_INFO = {
+import type { Brand, BusinessInfo, FaqItem } from '@/types';
+
+export const BUSINESS_INFO: BusinessInfo = {
   name: 'Motor Fix',
   tagline: 'قطع غيار السيارات الأصلية',
   heroDescription: 'أكبر متجر إلكتروني متخصص في بيع قطع غيار السيارات في مصر',
@@ -42,9 +44,9 @@ export const BUSINESS_INFO = {
     whatsappUrl: 'https://api.whatsapp.com/send?phone=201013706142',
   },
   siteUrl: 'https://motorfix-eg.com',
-} as const;
+};
 
-export const FAQ_ITEMS = [
+export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'ما هي مدة التوصيل؟',
     answer:
@@ -70,9 +72,9 @@ export const FAQ_ITEMS = [
     answer:
       'أضف القطع أو الباقات إلى سلة التسوق، ثم انتقل لإتمام الطلب وأدخل اسمك ورقم هاتفك وعنوان التوصيل ليتم تجهيز رسالة طلبك وإرسالها مباشرة عبر واتساب لتأكيد الطلب مع فريق المبيعات.',
   },
-] as const;
+];
 
-export const BRANDS = [
+export const BRANDS: Brand[] = [
   {
     id: 'syntec',
     name: 'سينتيك',
@@ -103,4 +105,4 @@ export const BRANDS = [
     name: 'NGK',
     description: 'شموع احتراق',
   },
-] as const;
+];

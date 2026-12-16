@@ -1,6 +1,5 @@
-import { BUNDLES, getBundleById } from '@/data/bundles';
-import { CATEGORIES, resolveCategoryId } from '@/data/categories';
-import { PRODUCTS, getProductById } from '@/data/products';
+import { resolveCategoryId } from '@/data/categories';
+import { useContentStore } from '@/store/useContentStore';
 import type { Bundle, BundleCategoryId, Category, Product } from '@/types';
 
 export type ProductSortOption = 'default' | 'price-low' | 'price-high' | 'name' | 'rating';
@@ -15,34 +14,42 @@ export interface ProductQueryParams {
   inStockOnly?: boolean;
 }
 
+const content = () => useContentStore.getState();
+
 export const catalogService = {
   getCategories(): Category[] {
-    return CATEGORIES;
+    return content().categories;
   },
 
   getCategoryProductCount(categoryId: string): number {
-    return PRODUCTS.filter((p) => p.categoryId === categoryId).length;
+    return content().products.filter((p) => p.categoryId === categoryId).length;
   },
 
   getAllProducts(): Product[] {
-    return PRODUCTS;
+    return content().products;
   },
 
   getProductById(id: number): Product | undefined {
-    return getProductById(id);
+    return content().products.find((p) => p.id === id);
   },
 
   getRelatedProducts(product: Product, limit = 4): Product[] {
-    return PRODUCTS.filter(
-      (p) => p.categoryId === product.categoryId && p.id !== product.id,
-    ).slice(0, limit);
+    return content()
+      .products.filter((p) => p.categoryId === product.categoryId && p.id !== product.id)
+      .slice(0, limit);
   },
 
-  filterProducts(params: ProductQueryParams): Product[] {
+  filterProducts(
+    params: ProductQueryParams,
+    sourceProducts?: Product[],
+    sourceCategories?: Category[],
+  ): Product[] {
+    const products = sourceProducts ?? content().products;
+    const categories = sourceCategories ?? content().categories;
     const searchLower = params.search?.trim().toLowerCase() ?? '';
-    const resolvedCategory = resolveCategoryId(params.category);
+    const resolvedCategory = resolveCategoryId(params.category, categories);
 
-    let list = [...PRODUCTS];
+    let list = [...products];
 
     if (searchLower) {
       list = list.filter(
@@ -93,24 +100,27 @@ export const catalogService = {
   },
 
   getAllBundles(): Bundle[] {
-    return BUNDLES;
+    return content().bundles;
   },
 
   getBundleById(id: number): Bundle | undefined {
-    return getBundleById(id);
+    return content().bundles.find((b) => b.id === id);
   },
 
   getRelatedBundles(bundle: Bundle, limit = 3): Bundle[] {
-    return BUNDLES.filter(
-      (b) => b.id !== bundle.id && (b.category === bundle.category || b.type === bundle.type),
-    ).slice(0, limit);
+    return content()
+      .bundles.filter(
+        (b) => b.id !== bundle.id && (b.category === bundle.category || b.type === bundle.type),
+      )
+      .slice(0, limit);
   },
 
   filterBundles(
     filter: 'all' | BundleCategoryId,
     sort: BundleSortOption = 'default',
+    sourceBundles?: Bundle[],
   ): Bundle[] {
-    let list = [...BUNDLES];
+    let list = [...(sourceBundles ?? content().bundles)];
 
     if (filter !== 'all') {
       list = list.filter((b) => b.category === filter || b.type === filter);

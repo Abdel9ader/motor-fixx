@@ -313,9 +313,3 @@ export const BUNDLES: Bundle[] = [
     limited: false,
   },
 ];
-
-export const FEATURED_BUNDLES = BUNDLES.slice(0, 3);
-
-export function getBundleById(id: number): Bundle | undefined {
-  return BUNDLES.find((b) => b.id === id);
-}

@@ -18,10 +18,9 @@ import { PageMeta } from '@/components/shared/PageMeta';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QuantitySelector } from '@/components/ui/QuantitySelector';
-import { BUSINESS_INFO } from '@/data/business';
 import { ProductCard } from '@/features/products/ProductCard';
+import { useBusiness, useProducts } from '@/hooks/useContent';
 import { useStoreActions } from '@/hooks/useStoreActions';
-import { catalogService } from '@/services/catalogService';
 import { useFavoritesStore } from '@/store/useFavoritesStore';
 import { calculateDiscountPercent, formatCurrency } from '@/utils/formatters';
 import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
@@ -29,7 +28,9 @@ import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 export function ProductDetailsPage() {
   const { id } = useParams();
   const productId = Number.parseInt(id ?? '', 10);
-  const product = Number.isNaN(productId) ? undefined : catalogService.getProductById(productId);
+  const business = useBusiness();
+  const products = useProducts();
+  const product = Number.isNaN(productId) ? undefined : products.find((p) => p.id === productId);
 
   const [quantity, setQuantity] = useState(1);
   const { handleAddProduct, handleToggleFavorite } = useStoreActions();
@@ -64,7 +65,9 @@ export function ProductDetailsPage() {
     );
   }
 
-  const relatedProducts = catalogService.getRelatedProducts(product, 4);
+  const relatedProducts = products
+    .filter((p) => p.categoryId === product.categoryId && p.id !== product.id)
+    .slice(0, 4);
   const discount = product.oldPrice
     ? calculateDiscountPercent(product.oldPrice, product.price)
     : 0;
@@ -92,7 +95,7 @@ export function ProductDetailsPage() {
               product.inStock && product.stock > 0
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
-            seller: { '@type': 'Organization', name: BUSINESS_INFO.name },
+            seller: { '@type': 'Organization', name: business.name },
           },
         }}
       />

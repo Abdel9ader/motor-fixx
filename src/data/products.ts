@@ -821,13 +821,3 @@ export const PRODUCTS: Product[] = [
     ],
   },
 ];
-
-export const FEATURED_PRODUCTS = PRODUCTS.filter((p) => p.isFeatured);
-export const NEW_ARRIVAL_PRODUCTS = PRODUCTS.filter((p) => p.id >= 107 && p.id <= 112);
-export const BEST_SELLING_PRODUCTS = [...PRODUCTS]
-  .filter((p) => p.isPopular)
-  .sort((a, b) => (b.sold ?? 0) - (a.sold ?? 0));
-
-export function getProductById(id: number): Product | undefined {
-  return PRODUCTS.find((p) => p.id === id);
-}

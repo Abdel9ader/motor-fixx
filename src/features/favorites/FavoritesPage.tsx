@@ -6,13 +6,15 @@ import { PageMeta } from '@/components/shared/PageMeta';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BundleCard } from '@/features/offers/BundleCard';
 import { ProductCard } from '@/features/products/ProductCard';
+import { useBundles, useProducts } from '@/hooks/useContent';
 import { useStoreActions } from '@/hooks/useStoreActions';
-import { catalogService } from '@/services/catalogService';
 import { useFavoritesStore } from '@/store/useFavoritesStore';
 import { useToastStore } from '@/store/useToastStore';
 import type { Bundle, Product } from '@/types';
 
 export function FavoritesPage() {
+  const products = useProducts();
+  const bundles = useBundles();
   const favoriteRefs = useFavoritesStore((s) => s.items);
   const clearFavorites = useFavoritesStore((s) => s.clearFavorites);
   const { handleAddProduct, handleAddBundle } = useStoreActions();
@@ -21,12 +23,12 @@ export function FavoritesPage() {
 
   const favProducts: Product[] = favoriteRefs
     .filter((f) => f.kind === 'product')
-    .map((f) => catalogService.getProductById(f.id))
+    .map((f) => products.find((p) => p.id === f.id))
     .filter((p): p is Product => Boolean(p));
 
   const favBundles: Bundle[] = favoriteRefs
     .filter((f) => f.kind === 'bundle')
-    .map((f) => catalogService.getBundleById(f.id))
+    .map((f) => bundles.find((b) => b.id === f.id))
     .filter((b): b is Bundle => Boolean(b));
 
   const totalCount = favProducts.length + favBundles.length;

@@ -18,15 +18,16 @@ import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { QuantitySelector } from '@/components/ui/QuantitySelector';
 import { BundleCard } from '@/features/offers/BundleCard';
+import { useBundles } from '@/hooks/useContent';
 import { useStoreActions } from '@/hooks/useStoreActions';
-import { catalogService } from '@/services/catalogService';
 import { useFavoritesStore } from '@/store/useFavoritesStore';
 import { formatCurrency, formatNumber } from '@/utils/formatters';
 
 export function OfferDetailsPage() {
   const { id } = useParams();
   const bundleId = Number.parseInt(id ?? '', 10);
-  const bundle = Number.isNaN(bundleId) ? undefined : catalogService.getBundleById(bundleId);
+  const bundles = useBundles();
+  const bundle = Number.isNaN(bundleId) ? undefined : bundles.find((b) => b.id === bundleId);
 
   const [quantity, setQuantity] = useState(1);
   const { handleAddBundle, handleToggleFavorite } = useStoreActions();
@@ -61,7 +62,11 @@ export function OfferDetailsPage() {
     );
   }
 
-  const relatedBundles = catalogService.getRelatedBundles(bundle, 3);
+  const relatedBundles = bundles
+    .filter(
+      (b) => b.id !== bundle.id && (b.category === bundle.category || b.type === bundle.type),
+    )
+    .slice(0, 3);
 
   return (
     <>

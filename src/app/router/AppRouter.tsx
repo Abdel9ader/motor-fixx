@@ -39,6 +39,37 @@ const NotFoundPage = lazy(() =>
   import('@/features/not-found/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
 
+/* Admin Dashboard (code-split) */
+const AdminLayout = lazy(() =>
+  import('@/features/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })),
+);
+const AdminOverviewPage = lazy(() =>
+  import('@/features/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage })),
+);
+const AdminProductsPage = lazy(() =>
+  import('@/features/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage })),
+);
+const AdminBundlesPage = lazy(() =>
+  import('@/features/admin/AdminBundlesPage').then((m) => ({ default: m.AdminBundlesPage })),
+);
+const AdminCategoriesPage = lazy(() =>
+  import('@/features/admin/AdminCategoriesPage').then((m) => ({
+    default: m.AdminCategoriesPage,
+  })),
+);
+const AdminBrandsPage = lazy(() =>
+  import('@/features/admin/AdminBrandsPage').then((m) => ({ default: m.AdminBrandsPage })),
+);
+const AdminBusinessPage = lazy(() =>
+  import('@/features/admin/AdminBusinessPage').then((m) => ({ default: m.AdminBusinessPage })),
+);
+const AdminFaqPage = lazy(() =>
+  import('@/features/admin/AdminFaqPage').then((m) => ({ default: m.AdminFaqPage })),
+);
+const AdminBackupPage = lazy(() =>
+  import('@/features/admin/AdminBackupPage').then((m) => ({ default: m.AdminBackupPage })),
+);
+
 function RouteFallback() {
   return (
     <div className="flex min-h-[45vh] items-center justify-center px-4">
@@ -55,6 +86,20 @@ export function AppRouter() {
     <BrowserRouter>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
+          {/* Admin Dashboard */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="products" element={<AdminProductsPage />} />
+            <Route path="bundles" element={<AdminBundlesPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="brands" element={<AdminBrandsPage />} />
+            <Route path="business" element={<AdminBusinessPage />} />
+            <Route path="faq" element={<AdminFaqPage />} />
+            <Route path="backup" element={<AdminBackupPage />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Route>
+
+          {/* Public Storefront */}
           <Route element={<MainLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/categories" element={<CategoriesPage />} />

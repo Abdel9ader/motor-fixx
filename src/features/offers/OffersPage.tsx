@@ -5,21 +5,23 @@ import { PageMeta } from '@/components/shared/PageMeta';
 import { WhyChooseUsSection } from '@/components/shared/WhyChooseUsSection';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BUNDLE_CATEGORIES } from '@/data/bundles';
-import { BUSINESS_INFO } from '@/data/business';
 import { BundleCard } from '@/features/offers/BundleCard';
+import { useBundles, useBusiness } from '@/hooks/useContent';
 import { catalogService, type BundleSortOption } from '@/services/catalogService';
 import type { BundleCategoryId } from '@/types';
 
 const BUNDLES_PER_PAGE = 6;
 
 export function OffersPage() {
+  const business = useBusiness();
+  const bundles = useBundles();
   const [activeFilter, setActiveFilter] = useState<'all' | BundleCategoryId>('all');
   const [sortBy, setSortBy] = useState<BundleSortOption>('default');
   const [currentPage, setCurrentPage] = useState(1);
 
   const filteredBundles = useMemo(
-    () => catalogService.filterBundles(activeFilter, sortBy),
-    [activeFilter, sortBy],
+    () => catalogService.filterBundles(activeFilter, sortBy, bundles),
+    [activeFilter, sortBy, bundles],
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredBundles.length / BUNDLES_PER_PAGE));
@@ -55,13 +57,13 @@ export function OffersPage() {
             <div className="grid grid-cols-3 gap-3 text-center">
               <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                 <div className="tabular-nums text-xl font-black text-white">
-                  {BUSINESS_INFO.stats.bundlesCount}
+                  {business.stats.bundlesCount}
                 </div>
                 <div className="text-xs text-slate-300">باقة متنوعة</div>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                 <div className="tabular-nums text-xl font-black text-emerald-400">
-                  {BUSINESS_INFO.stats.maxSavingsPercent}
+                  {business.stats.maxSavingsPercent}
                 </div>
                 <div className="text-xs text-slate-300">توفير يصل إلى</div>
               </div>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,22 +14,43 @@ import {
 import heroBgImg from '@/assets/images/hero-bg.png';
 import { PageMeta } from '@/components/shared/PageMeta';
 import { WhyChooseUsSection } from '@/components/shared/WhyChooseUsSection';
-import { BUSINESS_INFO } from '@/data/business';
-import { CATEGORIES } from '@/data/categories';
-import { FEATURED_BUNDLES } from '@/data/bundles';
-import {
-  BEST_SELLING_PRODUCTS,
-  FEATURED_PRODUCTS,
-  NEW_ARRIVAL_PRODUCTS,
-} from '@/data/products';
 import { BundleCard } from '@/features/offers/BundleCard';
 import { ProductCard } from '@/features/products/ProductCard';
-import { catalogService } from '@/services/catalogService';
+import { useBundles, useBusiness, useCategories, useProducts } from '@/hooks/useContent';
 import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 export function HomePage() {
   const [heroSearch, setHeroSearch] = useState('');
   const navigate = useNavigate();
+  const business = useBusiness();
+  const categories = useCategories();
+  const products = useProducts();
+  const bundles = useBundles();
+
+  const featuredProducts = useMemo(
+    () => products.filter((p) => p.isFeatured).slice(0, 6),
+    [products],
+  );
+  const bestSellingProducts = useMemo(
+    () =>
+      [...products]
+        .filter((p) => p.isPopular)
+        .sort((a, b) => (b.sold ?? 0) - (a.sold ?? 0))
+        .slice(0, 4),
+    [products],
+  );
+  const newArrivalProducts = useMemo(
+    () => products.filter((p) => p.isNew).slice(0, 6),
+    [products],
+  );
+  const featuredBundles = useMemo(() => bundles.slice(0, 3), [bundles]);
+  const countByCategory = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of products) {
+      map.set(p.categoryId, (map.get(p.categoryId) ?? 0) + 1);
+    }
+    return map;
+  }, [products]);
 
   const handleHeroSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -40,18 +61,18 @@ export function HomePage() {
   return (
     <>
       <PageMeta
-        title="Motor Fix - قطع غيار السيارات الأصلية في مصر"
-        description={BUSINESS_INFO.description}
+        title={`${business.name} - ${business.tagline}`}
+        description={business.description}
         path="/"
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'AutoPartsStore',
-          name: BUSINESS_INFO.name,
-          description: BUSINESS_INFO.description,
-          telephone: BUSINESS_INFO.contact.phoneInternational,
+          name: business.name,
+          description: business.description,
+          telephone: business.contact.phoneInternational,
           address: {
             '@type': 'PostalAddress',
-            addressLocality: 'بلطيم - كفر الشيخ',
+            addressLocality: business.location.city,
             addressCountry: 'EG',
           },
         }}
@@ -72,15 +93,15 @@ export function HomePage() {
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-crimson-200 backdrop-blur-xs">
                 <ShieldCheck className="h-4 w-4 text-crimson-400" aria-hidden="true" />
-                <span>قطع غيار أصلية 100% — منذ {BUSINESS_INFO.foundedYear}</span>
+                <span>قطع غيار أصلية 100% — منذ {business.foundedYear}</span>
               </div>
 
               <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-                {BUSINESS_INFO.name} — {BUSINESS_INFO.tagline}
+                {business.name} — {business.tagline}
               </h1>
 
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                {BUSINESS_INFO.heroDescription}. تصفح الزيوت، الفلاتر، البطاريات، قطع المحرك،
+                {business.heroDescription}. تصفح الزيوت، الفلاتر، البطاريات، قطع المحرك،
                 وباقتنا التوفيرية واطلب مباشرة عبر واتساب دون الحاجة لتسجيل حساب.
               </p>
 
@@ -135,19 +156,19 @@ export function HomePage() {
               <div className="grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-xs sm:gap-4 sm:p-6">
                 <div className="rounded-xl bg-slate-900/80 p-4 text-center">
                   <div className="tabular-nums text-2xl font-black text-white sm:text-3xl">
-                    {BUSINESS_INFO.stats.partsCount}
+                    {business.stats.partsCount}
                   </div>
                   <div className="mt-1 text-xs font-medium text-slate-300">قطعة غيار</div>
                 </div>
                 <div className="rounded-xl bg-slate-900/80 p-4 text-center">
                   <div className="tabular-nums text-2xl font-black text-white sm:text-3xl">
-                    {BUSINESS_INFO.stats.brandsCount}
+                    {business.stats.brandsCount}
                   </div>
                   <div className="mt-1 text-xs font-medium text-slate-300">ماركة</div>
                 </div>
                 <div className="rounded-xl bg-slate-900/80 p-4 text-center">
                   <div className="tabular-nums text-2xl font-black text-white sm:text-3xl">
-                    {BUSINESS_INFO.stats.customersCount}
+                    {business.stats.customersCount}
                   </div>
                   <div className="mt-1 text-xs font-medium text-slate-300">عميل</div>
                 </div>
@@ -193,7 +214,7 @@ export function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-            {CATEGORIES.map((category) => (
+            {categories.map((category) => (
               <Link
                 key={category.id}
                 to={`/products?category=${category.id}`}
@@ -211,7 +232,7 @@ export function HomePage() {
                   {category.name}
                 </span>
                 <span className="tabular-nums mt-0.5 text-[11px] text-slate-500">
-                  {catalogService.getCategoryProductCount(category.id)} منتج
+                  {countByCategory.get(category.id) ?? 0} منتج
                 </span>
               </Link>
             ))}
@@ -241,7 +262,7 @@ export function HomePage() {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED_PRODUCTS.map((product) => (
+            {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
@@ -274,7 +295,7 @@ export function HomePage() {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {BEST_SELLING_PRODUCTS.slice(0, 4).map((product) => (
+            {bestSellingProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
@@ -300,7 +321,7 @@ export function HomePage() {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {NEW_ARRIVAL_PRODUCTS.map((product) => (
+            {newArrivalProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
@@ -329,7 +350,7 @@ export function HomePage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {FEATURED_BUNDLES.map((bundle) => (
+            {featuredBundles.map((bundle) => (
               <BundleCard key={bundle.id} bundle={bundle} />
             ))}
           </div>
@@ -348,11 +369,11 @@ export function HomePage() {
             <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-slate-300">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-crimson-400" aria-hidden="true" />
-                {BUSINESS_INFO.location.full}
+                {business.location.full}
               </span>
               <span className="inline-flex items-center gap-1.5 tabular-nums" dir="ltr">
                 <Phone className="h-4 w-4 text-crimson-400" aria-hidden="true" />
-                {BUSINESS_INFO.contact.phoneDisplay}
+                {business.contact.phoneDisplay}
               </span>
             </div>
           </div>

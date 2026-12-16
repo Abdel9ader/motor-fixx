@@ -16,7 +16,7 @@ import {
 import { z } from 'zod';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { PageMeta } from '@/components/shared/PageMeta';
-import { BUSINESS_INFO, FAQ_ITEMS } from '@/data/business';
+import { useBusiness, useFaq } from '@/hooks/useContent';
 import { useToastStore } from '@/store/useToastStore';
 import { buildWhatsAppUrl } from '@/utils/whatsapp';
 
@@ -30,6 +30,8 @@ const contactSchema = z.object({
 type ContactFormValues = z.infer<typeof contactSchema>;
 
 export function ContactPage() {
+  const business = useBusiness();
+  const faqItems = useFaq();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const showToast = useToastStore((s) => s.showToast);
 
@@ -45,7 +47,7 @@ export function ContactPage() {
 
   const onSubmit = (data: ContactFormValues) => {
     const formatted = [
-      `استفسار جديد – ${BUSINESS_INFO.name}`,
+      `استفسار جديد – ${business.name}`,
       `الاسم: ${data.name}`,
       `رقم الهاتف: ${data.phone}`,
       `الموضوع: ${data.subject}`,
@@ -86,7 +88,7 @@ export function ContactPage() {
               </div>
               <div>
                 <h2 className="text-base font-bold text-slate-900">عنواننا</h2>
-                <p className="mt-1 text-sm text-slate-600">{BUSINESS_INFO.location.full}</p>
+                <p className="mt-1 text-sm text-slate-600">{business.location.full}</p>
               </div>
             </div>
 
@@ -97,14 +99,16 @@ export function ContactPage() {
               <div>
                 <h2 className="text-base font-bold text-slate-900">هاتفنا</h2>
                 <a
-                  href={`tel:${BUSINESS_INFO.contact.phoneDisplay}`}
+                  href={`tel:${business.contact.phoneDisplay}`}
                   className="tabular-nums mt-1 inline-block text-sm font-bold text-crimson-700 hover:underline"
                   dir="ltr"
                 >
-                  {BUSINESS_INFO.contact.phoneInternational}
+                  {business.contact.phoneInternational}
                 </a>
                 <p className="mt-1 text-xs text-slate-500">
-                  من الأحد إلى الخميس: 8 صباحاً - 10 مساءً
+                  {business.workingHours[0]
+                    ? `${business.workingHours[0].days}: ${business.workingHours[0].hours}`
+                    : ''}
                 </p>
               </div>
             </div>
@@ -115,8 +119,8 @@ export function ContactPage() {
               </div>
               <div>
                 <h2 className="text-base font-bold text-slate-900">البريد الإلكتروني</h2>
-                <p className="mt-1 text-sm text-slate-600">{BUSINESS_INFO.contact.email}</p>
-                <p className="text-sm text-slate-600">{BUSINESS_INFO.contact.supportEmail}</p>
+                <p className="mt-1 text-sm text-slate-600">{business.contact.email}</p>
+                <p className="text-sm text-slate-600">{business.contact.supportEmail}</p>
               </div>
             </div>
 
@@ -238,16 +242,16 @@ export function ContactPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 text-center">
             <h2 className="text-2xl font-extrabold text-slate-950">موقعنا وتعليمات الوصول</h2>
-            <p className="mt-1 text-sm text-slate-600">{BUSINESS_INFO.location.city}</p>
+            <p className="mt-1 text-sm text-slate-600">{business.location.city}</p>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-900 p-8 text-center text-white">
               <MapPin className="mb-3 h-10 w-10 text-crimson-500" aria-hidden="true" />
-              <h3 className="text-xl font-extrabold">{BUSINESS_INFO.location.city}</h3>
-              <p className="mt-1 text-sm text-slate-300">{BUSINESS_INFO.location.full}</p>
+              <h3 className="text-xl font-extrabold">{business.location.city}</h3>
+              <p className="mt-1 text-sm text-slate-300">{business.location.full}</p>
               <a
-                href={BUSINESS_INFO.location.mapUrl}
+                href={business.location.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-slate-100"
@@ -263,7 +267,7 @@ export function ContactPage() {
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">بالسيارة</h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    {BUSINESS_INFO.location.directionsByCar}
+                    {business.location.directionsByCar}
                   </p>
                 </div>
               </div>
@@ -272,7 +276,7 @@ export function ContactPage() {
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">بالمواصلات العامة</h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    {BUSINESS_INFO.location.directionsByTransit}
+                    {business.location.directionsByTransit}
                   </p>
                 </div>
               </div>
@@ -281,7 +285,7 @@ export function ContactPage() {
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">أوقات العمل</h3>
                   <ul className="mt-1 space-y-0.5 text-xs text-slate-600">
-                    {BUSINESS_INFO.workingHours.map((slot) => (
+                    {business.workingHours.map((slot) => (
                       <li key={slot.days}>
                         <span className="font-semibold text-slate-800">{slot.days}:</span>{' '}
                         {slot.hours}
@@ -304,7 +308,7 @@ export function ContactPage() {
           </div>
 
           <div className="space-y-3">
-            {FAQ_ITEMS.map((item, idx) => {
+            {faqItems.map((item, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
                 <div

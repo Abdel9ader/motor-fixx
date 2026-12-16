@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BUSINESS_INFO } from '@/data/business';
+import { useBusiness } from '@/hooks/useContent';
 
 interface PageMetaProps {
   title: string;
@@ -7,6 +7,7 @@ interface PageMetaProps {
   path?: string;
   type?: 'website' | 'product';
   structuredData?: Record<string, unknown>;
+  noIndex?: boolean;
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -25,15 +26,17 @@ export function PageMeta({
   path = '/',
   type = 'website',
   structuredData,
+  noIndex = false,
 }: PageMetaProps) {
+  const { name, siteUrl } = useBusiness();
+
   useEffect(() => {
-    const fullTitle = title.includes(BUSINESS_INFO.name)
-      ? title
-      : `${title} | ${BUSINESS_INFO.name}`;
-    const canonicalUrl = `${BUSINESS_INFO.siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
+    const fullTitle = title.includes(name) ? title : `${title} | ${name}`;
+    const canonicalUrl = `${siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
 
     document.title = fullTitle;
     upsertMeta('name', 'description', description);
+    upsertMeta('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
     upsertMeta('property', 'og:title', fullTitle);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:type', type);
@@ -61,7 +64,7 @@ export function PageMeta({
     } else if (existingScript) {
       existingScript.remove();
     }
-  }, [title, description, path, type, structuredData]);
+  }, [title, description, path, type, structuredData, noIndex, name, siteUrl]);
 
   return null;
 }

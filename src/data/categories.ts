@@ -75,15 +75,10 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-export const CATEGORY_FILTER_OPTIONS = [
-  { value: '', label: 'جميع التصنيفات' },
-  ...CATEGORIES.map((c) => ({ value: c.id, label: c.name })),
-];
-
-export function resolveCategoryId(input?: string | null): string {
+export function resolveCategoryId(input: string | null | undefined, categories: Category[]): string {
   if (!input) return '';
   const normalized = input.trim().toLowerCase();
-  const found = CATEGORIES.find(
+  const found = categories.find(
     (cat) =>
       cat.id.toLowerCase() === normalized ||
       cat.slug.toLowerCase() === normalized ||
@@ -92,3 +87,4 @@ export function resolveCategoryId(input?: string | null): string {
   );
   return found ? found.id : '';
 }
+

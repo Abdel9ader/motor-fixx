@@ -16,7 +16,7 @@ import { z } from 'zod';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { PageMeta } from '@/components/shared/PageMeta';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { BUSINESS_INFO } from '@/data/business';
+import { useBusiness } from '@/hooks/useContent';
 import { selectCartTotals, useCartStore } from '@/store/useCartStore';
 import { useToastStore } from '@/store/useToastStore';
 import { formatCurrency } from '@/utils/formatters';
@@ -50,6 +50,7 @@ interface PreparedOrder {
 }
 
 export function CheckoutPage() {
+  const business = useBusiness();
   const { items, clearCart } = useCartStore();
   const showToast = useToastStore((s) => s.showToast);
   const { totalCount, subtotal, total } = selectCartTotals(items);
@@ -144,7 +145,7 @@ export function CheckoutPage() {
             <p className="mt-1.5 text-sm text-slate-600">
               أدخل بياناتك ليتم تجهيز رسالة طلب منسقة وإرسالها مباشرة إلى رقم خدمة العملاء{' '}
               <span className="tabular-nums font-bold text-slate-900" dir="ltr">
-                {BUSINESS_INFO.contact.phoneDisplay}
+                {business.contact.phoneDisplay}
               </span>
               .
             </p>
@@ -315,12 +316,12 @@ export function CheckoutPage() {
                       </button>
 
                       <a
-                        href={`tel:${BUSINESS_INFO.contact.phoneDisplay}`}
+                        href={`tel:${business.contact.phoneDisplay}`}
                         className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-slate-50"
                       >
                         <Phone className="h-4 w-4 text-crimson-700" aria-hidden="true" />
                         <span className="tabular-nums" dir="ltr">
-                          {BUSINESS_INFO.contact.phoneDisplay}
+                          {business.contact.phoneDisplay}
                         </span>
                       </a>
                     </div>

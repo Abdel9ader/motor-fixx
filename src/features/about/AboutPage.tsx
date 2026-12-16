@@ -3,7 +3,7 @@ import heroBgImg from '@/assets/images/hero-bg.png';
 import tamerImg from '@/assets/tamer.jpg';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { PageMeta } from '@/components/shared/PageMeta';
-import { BUSINESS_INFO } from '@/data/business';
+import { useBusiness } from '@/hooks/useContent';
 
 const VALUES = [
   {
@@ -29,6 +29,8 @@ const VALUES = [
 ];
 
 export function AboutPage() {
+  const business = useBusiness();
+
   return (
     <>
       <PageMeta
@@ -42,7 +44,7 @@ export function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl font-black sm:text-4xl">من نحن</h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
-            متجرك الموثوق لقطع غيار السيارات الأصلية في مصر منذ عام {BUSINESS_INFO.foundedYear}.
+            متجرك الموثوق لقطع غيار السيارات الأصلية في مصر منذ عام {business.foundedYear}.
           </p>
         </div>
       </section>
@@ -53,7 +55,7 @@ export function AboutPage() {
             <div>
               <h2 className="text-2xl font-extrabold text-slate-950">قصتنا</h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                تأسست {BUSINESS_INFO.name} في عام {BUSINESS_INFO.foundedYear} بهدف تقديم أفضل قطع غيار
+                تأسست {business.name} في عام {business.foundedYear} بهدف تقديم أفضل قطع غيار
                 السيارات الأصلية لعملائنا في مصر انطلاقاً من محافظة كفر الشيخ. بدأنا برؤية واضحة:
                 توفير منتجات عالية الجودة بأسعار عادلة مع خدمة عملاء واستشارات فنية موثوقة.
               </p>
@@ -127,20 +129,20 @@ export function AboutPage() {
       <section className="bg-slate-950 py-12 text-white">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
-            <div className="tabular-nums text-3xl font-black">5,000+</div>
+            <div className="tabular-nums text-3xl font-black">{business.stats.partsCount}</div>
             <div className="mt-1 text-xs text-slate-300">قطعة غيار</div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
-            <div className="tabular-nums text-3xl font-black">10,000+</div>
+            <div className="tabular-nums text-3xl font-black">{business.stats.ordersCount}</div>
             <div className="mt-1 text-xs text-slate-300">عميل وطلب ناجح</div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
-            <div className="tabular-nums text-3xl font-black">50+</div>
+            <div className="tabular-nums text-3xl font-black">{business.stats.brandsCount}</div>
             <div className="mt-1 text-xs text-slate-300">علامة تجارية</div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
             <div className="tabular-nums text-3xl font-black">
-              {BUSINESS_INFO.stats.experienceYears}
+              {business.stats.experienceYears}
             </div>
             <div className="mt-1 text-xs text-slate-300">سنة من الخبرة</div>
           </div>

@@ -1,6 +1,8 @@
-import { BUSINESS_INFO } from '@/data/business';
+import { useContentStore } from '@/store/useContentStore';
 import type { CartItem, CheckoutFormData } from '@/types';
 import { formatNumber } from './formatters';
+
+const business = () => useContentStore.getState().business;
 
 export function buildWhatsAppOrderMessage(
   customer: CheckoutFormData,
@@ -8,7 +10,7 @@ export function buildWhatsAppOrderMessage(
   totalAmount: number,
 ): string {
   const lines: string[] = [
-    `طلب جديد – ${BUSINESS_INFO.name} (قطع غيار السيارات)`,
+    `طلب جديد – ${business().name} (قطع غيار السيارات)`,
     '',
     `العميل: ${customer.fullName.trim()}`,
     `رقم الهاتف: ${customer.phone.trim()}`,
@@ -42,9 +44,9 @@ export function buildWhatsAppOrderMessage(
 }
 
 export function buildWhatsAppUrl(message: string): string {
-  return `https://wa.me/${BUSINESS_INFO.contact.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${business().contact.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildWhatsAppInquiryUrl(subject: string): string {
-  return `https://wa.me/${BUSINESS_INFO.contact.whatsappNumber}?text=${encodeURIComponent(subject)}`;
+  return buildWhatsAppUrl(subject);
 }

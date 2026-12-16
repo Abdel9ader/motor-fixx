@@ -1,15 +1,53 @@
-export type CategoryId =
-  | 'oils'
-  | 'batteries'
-  | 'tires'
-  | 'filters'
-  | 'engine'
-  | 'electrical'
-  | 'brakes'
-  | 'cooling'
-  | 'fuel'
-  | 'wheels'
-  | 'accessories';
+export type CategoryId = string;
+
+export interface WorkingHoursSlot {
+  days: string;
+  hours: string;
+}
+
+export interface BusinessInfo {
+  name: string;
+  tagline: string;
+  heroDescription: string;
+  description: string;
+  foundedYear: number;
+  location: {
+    short: string;
+    full: string;
+    city: string;
+    mapUrl: string;
+    directionsByCar: string;
+    directionsByTransit: string;
+  };
+  contact: {
+    phoneDisplay: string;
+    phoneInternational: string;
+    whatsappNumber: string;
+    email: string;
+    supportEmail: string;
+    secondaryEmail: string;
+  };
+  workingHours: WorkingHoursSlot[];
+  stats: {
+    partsCount: string;
+    brandsCount: string;
+    customersCount: string;
+    ordersCount: string;
+    experienceYears: string;
+    bundlesCount: string;
+    maxSavingsPercent: string;
+  };
+  developer: {
+    name: string;
+    whatsappUrl: string;
+  };
+  siteUrl: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
 
 export interface Category {
   id: CategoryId;

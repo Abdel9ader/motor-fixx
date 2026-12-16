@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Heart, Menu, Phone, Search, ShoppingCart, X } from 'lucide-react';
 import logoImg from '@/assets/images/logo.png';
-import { BUSINESS_INFO } from '@/data/business';
+import { useBusiness } from '@/hooks/useContent';
 import { selectCartTotals, useCartStore } from '@/store/useCartStore';
 import { useFavoritesStore } from '@/store/useFavoritesStore';
 
@@ -20,6 +20,7 @@ export function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
+  const business = useBusiness();
   const cartItems = useCartStore((s) => s.items);
   const { totalCount: cartCount } = selectCartTotals(cartItems);
   const favoriteCount = useFavoritesStore((s) => s.items.length);
@@ -36,14 +37,14 @@ export function Navbar() {
       {/* Top utility bar */}
       <div className="bg-slate-950 text-xs text-slate-300">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6 lg:px-8">
-          <span className="truncate">{BUSINESS_INFO.location.full}</span>
+          <span className="truncate">{business.location.full}</span>
           <a
-            href={`tel:${BUSINESS_INFO.contact.phoneDisplay}`}
+            href={`tel:${business.contact.phoneDisplay}`}
             className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-crimson-200"
           >
             <Phone className="h-3.5 w-3.5 text-crimson-500" aria-hidden="true" />
             <span className="tabular-nums" dir="ltr">
-              {BUSINESS_INFO.contact.phoneDisplay}
+              {business.contact.phoneDisplay}
             </span>
           </a>
         </div>

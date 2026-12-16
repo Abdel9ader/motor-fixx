@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import { Shield } from 'lucide-react';
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import logoImg from '@/assets/images/logo.png';
-import { BUSINESS_INFO } from '@/data/business';
+import { useBusiness } from '@/hooks/useContent';
 import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 export function Footer() {
+  const business = useBusiness();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -16,18 +18,18 @@ export function Footer() {
             <Link to="/" className="inline-flex items-center gap-3">
               <img
                 src={logoImg}
-                alt={BUSINESS_INFO.name}
+                alt={business.name}
                 className="h-11 w-auto rounded-md bg-white p-1 object-contain"
               />
               <span className="text-xl font-extrabold text-white">
-                {BUSINESS_INFO.name}
+                {business.name}
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-slate-400">
-              {BUSINESS_INFO.description}
+              {business.description}
             </p>
             <a
-              href={buildWhatsAppInquiryUrl('مرحباً Motor Fix، لدي استفسار عن قطع الغيار.')}
+              href={buildWhatsAppInquiryUrl(`مرحباً ${business.name}، لدي استفسار عن قطع الغيار.`)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
@@ -102,6 +104,15 @@ export function Footer() {
                   الأسئلة الشائعة وسياسة الإرجاع
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1.5 text-slate-400 transition hover:text-white"
+                >
+                  <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>لوحة التحكم</span>
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -113,25 +124,25 @@ export function Footer() {
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-crimson-500" aria-hidden="true" />
-                <span>{BUSINESS_INFO.location.short}</span>
+                <span>{business.location.short}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-crimson-500" aria-hidden="true" />
                 <a
-                  href={`tel:${BUSINESS_INFO.contact.phoneDisplay}`}
+                  href={`tel:${business.contact.phoneDisplay}`}
                   className="tabular-nums transition hover:text-white"
                   dir="ltr"
                 >
-                  {BUSINESS_INFO.contact.phoneDisplay}
+                  {business.contact.phoneDisplay}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-crimson-500" aria-hidden="true" />
                 <a
-                  href={`mailto:${BUSINESS_INFO.contact.email}`}
+                  href={`mailto:${business.contact.email}`}
                   className="transition hover:text-white"
                 >
-                  {BUSINESS_INFO.contact.email}
+                  {business.contact.email}
                 </a>
               </li>
             </ul>
@@ -141,17 +152,17 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row">
           <p>
             جميع الحقوق محفوظة &copy; <span className="tabular-nums">{currentYear}</span>{' '}
-            {BUSINESS_INFO.name}
+            {business.name}
           </p>
           <p>
             تطوير{' '}
             <a
-              href={BUSINESS_INFO.developer.whatsappUrl}
+              href={business.developer.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-slate-200 transition hover:text-white"
             >
-              {BUSINESS_INFO.developer.name}
+              {business.developer.name}
             </a>
           </p>
         </div>

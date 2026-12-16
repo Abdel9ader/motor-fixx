@@ -2,14 +2,16 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Car, Cog, Disc, Droplets, Filter, Flame, Headset, Wrench } from 'lucide-react';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { PageMeta } from '@/components/shared/PageMeta';
-import { BRANDS, BUSINESS_INFO } from '@/data/business';
-import { CATEGORIES } from '@/data/categories';
-import { catalogService } from '@/services/catalogService';
+import { useBrands, useBusiness, useCategories, useProducts } from '@/hooks/useContent';
 import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 const BRAND_ICONS = [Droplets, Flame, Disc, Filter, Cog, Wrench];
 
 export function CategoriesPage() {
+  const business = useBusiness();
+  const categories = useCategories();
+  const products = useProducts();
+  const brands = useBrands();
   return (
     <>
       <PageMeta
@@ -31,8 +33,8 @@ export function CategoriesPage() {
       <section className="py-12 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {CATEGORIES.map((category) => {
-              const count = catalogService.getCategoryProductCount(category.id);
+            {categories.map((category) => {
+              const count = products.filter((p) => p.categoryId === category.id).length;
               return (
                 <Link
                   key={category.id}
@@ -77,12 +79,12 @@ export function CategoriesPage() {
           <div className="mb-8 text-center">
             <h2 className="text-2xl font-extrabold text-slate-950">العلامات التجارية</h2>
             <p className="mt-1 text-sm text-slate-600">
-              أشهر العلامات التجارية العالمية المتوفرة في {BUSINESS_INFO.name}
+              أشهر العلامات التجارية العالمية المتوفرة في {business.name}
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {BRANDS.map((brand, index) => {
+            {brands.map((brand, index) => {
               const Icon = BRAND_ICONS[index % BRAND_ICONS.length] ?? Car;
               return (
                 <Link

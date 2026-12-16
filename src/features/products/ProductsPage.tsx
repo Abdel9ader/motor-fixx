@@ -12,8 +12,9 @@ import {
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { PageMeta } from '@/components/shared/PageMeta';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { CATEGORIES, CATEGORY_FILTER_OPTIONS, resolveCategoryId } from '@/data/categories';
+import { resolveCategoryId } from '@/data/categories';
 import { ProductCard } from '@/features/products/ProductCard';
+import { useCategories, useProducts } from '@/hooks/useContent';
 import {
   catalogService,
   type PriceRangeOption,
@@ -42,9 +43,11 @@ const SORT_OPTIONS: { value: ProductSortOption; label: string }[] = [
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const products = useProducts();
+  const categories = useCategories();
 
   const search = searchParams.get('search') ?? '';
-  const category = resolveCategoryId(searchParams.get('category'));
+  const category = resolveCategoryId(searchParams.get('category'), categories);
   const priceRange = (searchParams.get('price') as PriceRangeOption) ?? '';
   const sort = (searchParams.get('sort') as ProductSortOption) ?? 'default';
   const inStockOnly = searchParams.get('stock') === '1';
@@ -69,14 +72,26 @@ export function ProductsPage() {
 
   const filteredProducts = useMemo(
     () =>
-      catalogService.filterProducts({
-        search,
-        category,
-        priceRange,
-        sort,
-        inStockOnly,
-      }),
-    [search, category, priceRange, sort, inStockOnly],
+      catalogService.filterProducts(
+        {
+          search,
+          category,
+          priceRange,
+          sort,
+          inStockOnly,
+        },
+        products,
+        categories,
+      ),
+    [search, category, priceRange, sort, inStockOnly, products, categories],
+  );
+
+  const categoryFilterOptions = useMemo(
+    () => [
+      { value: '', label: 'جميع التصنيفات' },
+      ...categories.map((c) => ({ value: c.id, label: c.name })),
+    ],
+    [categories],
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
@@ -86,7 +101,7 @@ export function ProductsPage() {
     safePage * PAGE_SIZE,
   );
 
-  const activeCategoryName = CATEGORIES.find((c) => c.id === category)?.name;
+  const activeCategoryName = categories.find((c) => c.id === category)?.name;
   const activePriceLabel = PRICE_OPTIONS.find((p) => p.value === priceRange)?.label;
 
   const hasActiveFilters = Boolean(search || category || priceRange || inStockOnly);
@@ -150,7 +165,7 @@ export function ProductsPage() {
                   aria-label="تصفية حسب التصنيف"
                   className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-crimson-600 focus:bg-white focus:outline-none"
                 >
-                  {CATEGORY_FILTER_OPTIONS.map((opt) => (
+                  {categoryFilterOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
                       {opt.label}
                     </option>
