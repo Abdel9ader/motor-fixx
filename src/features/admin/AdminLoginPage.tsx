@@ -67,10 +67,7 @@ export function AdminLoginPage() {
             <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-950/40 p-4 text-xs leading-relaxed text-amber-200">
               <div className="mb-1 flex items-center gap-1.5 font-bold text-amber-300">
                 <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                <span>يلزم إعداد متغير البيئة</span>
               </div>
-              عيّن المتغير <code className="rounded bg-black/40 px-1.5 py-0.5">VITE_ADMIN_PASSWORD</code>{' '}
-              في ملف <code className="rounded bg-black/40 px-1.5 py-0.5">.env</code> ثم أعد تشغيل خادم التطوير.
             </div>
           ) : null}
 
